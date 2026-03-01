@@ -1,22 +1,22 @@
 import Link from "next/link";
-import getDb from "@/lib/db";
+import { getDb, initDb } from "@/lib/db";
 import { Set } from "@/lib/types";
 import AdminSetForm from "@/components/AdminSetForm";
 import DeleteSetButton from "@/components/DeleteSetButton";
 
 export const dynamic = "force-dynamic";
 
-export default function AdminPage() {
+export default async function AdminPage() {
+  await initDb();
   const db = getDb();
-  const sets = db
-    .prepare(
-      `SELECT s.id, s.name, s.created_at, COUNT(b.id) as block_count
-       FROM sets s
-       LEFT JOIN blocks b ON b.set_id = s.id
-       GROUP BY s.id
-       ORDER BY s.created_at DESC`
-    )
-    .all() as Set[];
+  const result = await db.execute(
+    `SELECT s.id, s.name, s.created_at, COUNT(b.id) as block_count
+     FROM sets s
+     LEFT JOIN blocks b ON b.set_id = s.id
+     GROUP BY s.id
+     ORDER BY s.created_at DESC`
+  );
+  const sets = result.rows as unknown as Set[];
 
   return (
     <div className="max-w-4xl mx-auto px-4 py-8">

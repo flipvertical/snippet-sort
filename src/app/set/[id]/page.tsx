@@ -1,22 +1,27 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import getDb from "@/lib/db";
+import { getDb, initDb } from "@/lib/db";
 import { Set, Block } from "@/lib/types";
 import CanvasWrapper from "@/components/CanvasWrapper";
 
 export const dynamic = "force-dynamic";
 
-export default function SetPage({ params }: { params: { id: string } }) {
+export default async function SetPage({ params }: { params: { id: string } }) {
+  await initDb();
   const db = getDb();
-  const set = db.prepare("SELECT * FROM sets WHERE id = ?").get(Number(params.id)) as
-    | Set
-    | undefined;
+  const setResult = await db.execute({
+    sql: "SELECT * FROM sets WHERE id = ?",
+    args: [Number(params.id)],
+  });
 
-  if (!set) notFound();
+  if (setResult.rows.length === 0) notFound();
+  const set = setResult.rows[0] as unknown as Set;
 
-  const blocks = db
-    .prepare("SELECT * FROM blocks WHERE set_id = ? ORDER BY display_order")
-    .all(Number(params.id)) as Block[];
+  const blocksResult = await db.execute({
+    sql: "SELECT * FROM blocks WHERE set_id = ? ORDER BY display_order",
+    args: [Number(params.id)],
+  });
+  const blocks = blocksResult.rows as unknown as Block[];
 
   return (
     <div className="h-screen flex flex-col">

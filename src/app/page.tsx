@@ -1,20 +1,20 @@
 import Link from "next/link";
-import getDb from "@/lib/db";
+import { getDb, initDb } from "@/lib/db";
 import { Set } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
 
-export default function HomePage() {
+export default async function HomePage() {
+  await initDb();
   const db = getDb();
-  const sets = db
-    .prepare(
-      `SELECT s.id, s.name, s.created_at, COUNT(b.id) as block_count
-       FROM sets s
-       LEFT JOIN blocks b ON b.set_id = s.id
-       GROUP BY s.id
-       ORDER BY s.name ASC`
-    )
-    .all() as Set[];
+  const result = await db.execute(
+    `SELECT s.id, s.name, s.created_at, COUNT(b.id) as block_count
+     FROM sets s
+     LEFT JOIN blocks b ON b.set_id = s.id
+     GROUP BY s.id
+     ORDER BY s.name ASC`
+  );
+  const sets = result.rows as unknown as Set[];
 
   return (
     <div className="max-w-2xl mx-auto px-4 py-12">

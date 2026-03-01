@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import getDb from "@/lib/db";
+import { getDb, initDb } from "@/lib/db";
 import { parseBlocks } from "@/lib/parseBlocks";
 
 export async function GET(
@@ -7,15 +7,20 @@ export async function GET(
   { params }: { params: { id: string } }
 ) {
   try {
+    await initDb();
     const db = getDb();
-    const set = db.prepare("SELECT * FROM sets WHERE id = ?").get(Number(params.id));
-    if (!set) {
+    const setResult = await db.execute({
+      sql: "SELECT * FROM sets WHERE id = ?",
+      args: [Number(params.id)],
+    });
+    if (setResult.rows.length === 0) {
       return NextResponse.json({ error: "Set not found" }, { status: 404 });
     }
-    const blocks = db
-      .prepare("SELECT * FROM blocks WHERE set_id = ? ORDER BY display_order")
-      .all(Number(params.id));
-    return NextResponse.json({ set, blocks });
+    const blocksResult = await db.execute({
+      sql: "SELECT * FROM blocks WHERE set_id = ? ORDER BY display_order",
+      args: [Number(params.id)],
+    });
+    return NextResponse.json({ set: setResult.rows[0], blocks: blocksResult.rows });
   } catch (error) {
     console.error("GET /api/sets/[id] error:", error);
     return NextResponse.json({ error: "Failed to fetch set" }, { status: 500 });
@@ -29,29 +34,37 @@ export async function PUT(
   try {
     const { name, rawText } = await request.json();
     const setId = Number(params.id);
+
+    await initDb();
     const db = getDb();
 
-    const existing = db.prepare("SELECT * FROM sets WHERE id = ?").get(setId);
-    if (!existing) {
+    const existing = await db.execute({
+      sql: "SELECT * FROM sets WHERE id = ?",
+      args: [setId],
+    });
+    if (existing.rows.length === 0) {
       return NextResponse.json({ error: "Set not found" }, { status: 404 });
     }
 
-    const updateName = db.prepare("UPDATE sets SET name = ? WHERE id = ?");
-    const deleteBlocks = db.prepare("DELETE FROM blocks WHERE set_id = ?");
-    const insertBlock = db.prepare(
-      "INSERT INTO blocks (set_id, type, content, display_order) VALUES (?, ?, ?, ?)"
-    );
-
-    db.transaction(() => {
-      if (name) updateName.run(name, setId);
-      if (rawText) {
-        const blocks = parseBlocks(rawText);
-        deleteBlocks.run(setId);
-        for (const block of blocks) {
-          insertBlock.run(setId, block.type, block.content, block.display_order);
-        }
+    if (name) {
+      await db.execute({
+        sql: "UPDATE sets SET name = ? WHERE id = ?",
+        args: [name, setId],
+      });
+    }
+    if (rawText) {
+      const blocks = parseBlocks(rawText);
+      await db.execute({
+        sql: "DELETE FROM blocks WHERE set_id = ?",
+        args: [setId],
+      });
+      for (const block of blocks) {
+        await db.execute({
+          sql: "INSERT INTO blocks (set_id, type, content, display_order) VALUES (?, ?, ?, ?)",
+          args: [setId, block.type, block.content, block.display_order],
+        });
       }
-    })();
+    }
 
     return NextResponse.json({ success: true });
   } catch (error) {
@@ -65,8 +78,12 @@ export async function DELETE(
   { params }: { params: { id: string } }
 ) {
   try {
+    await initDb();
     const db = getDb();
-    db.prepare("DELETE FROM sets WHERE id = ?").run(Number(params.id));
+    await db.execute({
+      sql: "DELETE FROM sets WHERE id = ?",
+      args: [Number(params.id)],
+    });
     return NextResponse.json({ success: true });
   } catch (error) {
     console.error("DELETE /api/sets/[id] error:", error);

@@ -1,14 +1,20 @@
-import Database from "better-sqlite3";
-import path from "path";
+import { createClient, type Client } from "@libsql/client";
 
-const DB_PATH = path.join(process.cwd(), "snippet-sort.db");
+const globalWithDb = globalThis as typeof globalThis & { __db?: Client };
 
-function createDb(): Database.Database {
-  const db = new Database(DB_PATH);
-  db.pragma("journal_mode = WAL");
-  db.pragma("foreign_keys = ON");
+export function getDb(): Client {
+  if (!globalWithDb.__db) {
+    globalWithDb.__db = createClient({
+      url: process.env.TURSO_DATABASE_URL!,
+      authToken: process.env.TURSO_AUTH_TOKEN,
+    });
+  }
+  return globalWithDb.__db;
+}
 
-  db.exec(`
+export async function initDb() {
+  const db = getDb();
+  await db.executeMultiple(`
     CREATE TABLE IF NOT EXISTS sets (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       name TEXT NOT NULL,
@@ -26,17 +32,6 @@ function createDb(): Database.Database {
 
     CREATE INDEX IF NOT EXISTS idx_blocks_set_id ON blocks(set_id);
   `);
-
-  return db;
-}
-
-const globalWithDb = globalThis as typeof globalThis & { __db?: Database.Database };
-
-function getDb(): Database.Database {
-  if (!globalWithDb.__db) {
-    globalWithDb.__db = createDb();
-  }
-  return globalWithDb.__db;
 }
 
 export default getDb;
