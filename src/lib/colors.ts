@@ -1,11 +1,11 @@
 export const BLOCK_COLORS: Record<string, { bg: string; border: string; badge: string }> = {
-  question:    { bg: "bg-purple-100", border: "border-purple-400", badge: "bg-purple-300" },
-  point:       { bg: "bg-blue-100",   border: "border-blue-400",   badge: "bg-blue-300" },
-  evidence:    { bg: "bg-amber-100",  border: "border-amber-400",  badge: "bg-amber-300" },
-  technique:   { bg: "bg-green-100",  border: "border-green-400",  badge: "bg-green-300" },
-  explanation: { bg: "bg-rose-100",   border: "border-rose-400",   badge: "bg-rose-300" },
-  relevance:   { bg: "bg-teal-100",   border: "border-teal-400",   badge: "bg-teal-300" },
-  other:       { bg: "bg-gray-100",   border: "border-gray-400",   badge: "bg-gray-300" },
+  question:    { bg: "#ffadad", border: "#e88a8a", badge: "#ff9494" },
+  evidence:    { bg: "#fdffb6", border: "#d4d68a", badge: "#f0f29a" },
+  technique:   { bg: "#caffbf", border: "#a0d696", badge: "#b0f0a0" },
+  explanation: { bg: "#9bf6ff", border: "#78c8d4", badge: "#80e0ee" },
+  point:       { bg: "#ffd6a5", border: "#d4ad82", badge: "#ffca8a" },
+  relevance:   { bg: "#ffc6ff", border: "#d4a0d4", badge: "#ffb0ff" },
+  other:       { bg: "#e5e7eb", border: "#9ca3af", badge: "#d1d5db" },
 };
 
 export function getBlockColor(type: string) {

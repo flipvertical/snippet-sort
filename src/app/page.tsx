@@ -26,12 +26,6 @@ export default async function HomePage() {
       {sets.length === 0 ? (
         <div className="text-center py-12 bg-white border border-gray-200 rounded-lg">
           <p className="text-gray-500 mb-4">No sets have been created yet.</p>
-          <Link
-            href="/admin"
-            className="text-blue-600 hover:text-blue-800 underline text-sm"
-          >
-            Go to Admin to create one
-          </Link>
         </div>
       ) : (
         <div className="space-y-2">
@@ -50,14 +44,6 @@ export default async function HomePage() {
         </div>
       )}
 
-      <div className="mt-8 text-center">
-        <Link
-          href="/admin"
-          className="text-sm text-gray-400 hover:text-gray-600"
-        >
-          Admin
-        </Link>
-      </div>
     </div>
   );
 }

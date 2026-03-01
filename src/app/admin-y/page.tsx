@@ -48,7 +48,7 @@ export default async function AdminPage() {
                 </div>
                 <div className="flex gap-2">
                   <Link
-                    href={`/admin/${set.id}`}
+                    href={`/admin-y/${set.id}`}
                     className="text-sm bg-gray-100 hover:bg-gray-200 px-3 py-1 rounded"
                   >
                     Edit

@@ -33,7 +33,7 @@ export default async function EditSetPage({ params }: { params: { id: string } }
       <div className="flex items-center justify-between mb-8">
         <h1 className="text-2xl font-bold">Edit Set</h1>
         <Link
-          href="/admin"
+          href="/admin-y"
           className="text-sm text-blue-600 hover:text-blue-800 underline"
         >
           Back to Admin

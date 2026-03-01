@@ -49,7 +49,7 @@ export default function AdminSetForm({
         throw new Error(data.error || "Failed to save");
       }
 
-      router.push("/admin");
+      router.push("/admin-y");
       router.refresh();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Something went wrong");
@@ -106,7 +106,7 @@ export default function AdminSetForm({
         </button>
         <button
           type="button"
-          onClick={() => router.push("/admin")}
+          onClick={() => router.push("/admin-y")}
           className="bg-gray-200 text-gray-700 px-4 py-2 rounded-md text-sm font-medium hover:bg-gray-300"
         >
           Cancel

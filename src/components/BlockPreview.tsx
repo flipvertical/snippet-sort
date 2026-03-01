@@ -17,10 +17,12 @@ export default function BlockPreview({ blocks }: { blocks: ParsedBlock[] }) {
           return (
             <div
               key={i}
-              className={`${color.bg} border-l-4 ${color.border} rounded px-3 py-2 text-sm max-w-xs`}
+              className="rounded px-3 py-2 text-sm max-w-xs"
+              style={{ backgroundColor: color.bg, borderLeft: `4px solid ${color.border}` }}
             >
               <span
-                className={`${color.badge} text-xs font-semibold px-1.5 py-0.5 rounded uppercase`}
+                className="text-xs font-semibold px-1.5 py-0.5 rounded uppercase"
+                style={{ backgroundColor: color.badge }}
               >
                 {block.type}
               </span>

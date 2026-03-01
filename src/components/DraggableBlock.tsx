@@ -33,10 +33,12 @@ export default function DraggableBlock({
     >
       <div
         ref={nodeRef}
-        className={`draggable-block absolute ${color.bg} border-l-4 ${color.border} rounded-lg shadow-md px-4 py-3 max-w-[350px] min-w-[200px] cursor-grab active:cursor-grabbing select-none`}
+        className="draggable-block absolute rounded-lg shadow-md px-4 py-3 max-w-[350px] min-w-[200px] cursor-grab active:cursor-grabbing select-none"
+        style={{ backgroundColor: color.bg, borderLeft: `4px solid ${color.border}` }}
       >
         <span
-          className={`${color.badge} text-xs font-bold px-2 py-0.5 rounded uppercase tracking-wide`}
+          className="text-xs font-bold px-2 py-0.5 rounded uppercase tracking-wide"
+          style={{ backgroundColor: color.badge }}
         >
           {block.type}
         </span>
